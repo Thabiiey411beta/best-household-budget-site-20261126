@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rand &amp; Sense — A South African Household Budget Planner</title>
+<meta name="description" content="Plan a South African household budget with real Stats SA figures: an interactive planner, cost-of-living prices, a savings-goal calculator and a debt payoff calculator.">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="data.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><span class="coin">R</span> Rand &amp; Sense</p>
+    <p class="tagline">A household budget planner built on real South African numbers.</p>
+    <nav aria-label="Sections">
+      <a href="#/" data-nav="overview">Overview</a>
+      <a href="#/planner" data-nav="planner">Budget planner</a>
+      <a href="#/prices" data-nav="prices">Cost of living</a>
+      <a href="#/goals" data-nav="goals">Savings goals</a>
+      <a href="#/debt" data-nav="debt">Debt payoff</a>
+      <a href="#/sources" data-nav="sources">Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ OVERVIEW ============ -->
+<section id="view-overview" class="view">
+  <h1>Where does the money go?</h1>
+  <p class="lede">The average South African household earns <strong>R17,030 a month</strong> and spends
+  <strong>R11,974</strong>. The median household earns only <strong>R7,981</strong> and spends
+  <strong>R6,905</strong> — half the country lives on less than half the average. This site helps
+  you plan your own month against those real figures, not a guess.</p>
+
+  <div class="kpis">
+    <div class="kpi"><span class="kpi-num">R17,030</span><span class="kpi-label">Average household income / month</span><span class="kpi-src">Stats SA IES 2022/23</span></div>
+    <div class="kpi"><span class="kpi-num">R7,981</span><span class="kpi-label">Median household income / month</span><span class="kpi-src">Stats SA IES 2022/23</span></div>
+    <div class="kpi"><span class="kpi-num">R11,974</span><span class="kpi-label">Average household spending / month</span><span class="kpi-src">Stats SA IES 2022/23</span></div>
+    <div class="kpi"><span class="kpi-num">5.2%</span><span class="kpi-label">Inflation (CPI), Oct 2026</span><span class="kpi-src">Stats SA P0141</span></div>
+    <div class="kpi"><span class="kpi-num">7.25%</span><span class="kpi-label">Repo rate, held 19 Nov 2026</span><span class="kpi-src">SARB</span></div>
+    <div class="kpi"><span class="kpi-num">R30.25</span><span class="kpi-label">Petrol 95 inland, per litre</span><span class="kpi-src">Stats SA CPI Oct 2026</span></div>
+  </div>
+
+  <h2>Four things eat three-quarters of the budget</h2>
+  <p>Of every R100 a household spends, R76 goes to just four categories. Housing alone takes
+  more than a third. Tap a bar to see the rand amount.</p>
+  <div id="ies-chart" class="chart" role="img" aria-label="Bar chart of household spending shares: housing 34.7 percent, food 16.3 percent, transport 15.3 percent, insurance 9.3 percent, everything else 24.4 percent."></div>
+  <p class="fine">Source: Stats SA, Income &amp; Expenditure Survey 2022/23. Average annual spending R143,691 per household; median R82,861.</p>
+
+  <h2>The 50/30/20 rule, in rand</h2>
+  <p>One simple check for any month: <strong>50%</strong> for needs, <strong>30%</strong> for wants,
+  <strong>20%</strong> for savings and debt. On the average take-home of R17,030 that means
+  R8,515 for needs, R5,109 for wants and R3,406 to save or pay off debt. On the median R7,981
+  it means R3,991 / R2,394 / R1,596. Try your own numbers in the
+  <a href="#/planner">budget planner</a> — it grades your month against this rule live.</p>
+  <div id="rule-chart" class="chart" role="img" aria-label="The 50 30 20 rule shown as three bars: needs 50 percent, wants 30 percent, savings and debt 20 percent."></div>
+
+  <div class="cta-row">
+    <a class="btn" href="#/planner">Build my budget →</a>
+    <a class="btn ghost" href="#/prices">Check the cost of living →</a>
+  </div>
+
+  <h2>How households earn it</h2>
+  <p>Work brings in 68.8% of household income, rent 12.5%, and pensions and social grants 10.4%.
+  Grants matter most at the bottom: the old-age grant is R2,400 a month and the child support
+  grant R580 per child — against a lower-bound poverty line of R1,415 per person per month.</p>
+  <p class="fine">Figures current to 26 November 2026. The IES survey ran November 2022 to November 2023; prices quoted beside it are October–November 2026.</p>
+</section>
+
+<!-- ============ PLANNER ============ -->
+<section id="view-planner" class="view" hidden>
+  <h1>Budget planner</h1>
+  <p class="lede">Add what comes in and what goes out. Everything updates as you type, your budget
+  is saved on this device, and the 50/30/20 check tells you where the month stands.</p>
+
+  <div class="preset-row">
+    <span>Start from a real household:</span>
+    <button type="button" data-preset="average">Average SA household</button>
+    <button type="button" data-preset="median">Median household</button>
+    <button type="button" data-preset="single">Single person, R8,000</button>
+    <button type="button" id="btn-clear">Start empty</button>
+  </div>
+  <p class="fine" id="preset-note">Presets use Stats SA IES 2022/23 averages. Change any figure — it becomes your budget.</p>
+
+  <div class="planner-grid">
+    <div class="panel">
+      <h2>Money in <span class="total" id="income-total">R0</span></h2>
+      <div id="income-rows"></div>
+      <div class="add-row">
+        <input id="income-label" type="text" placeholder="e.g. Salary" aria-label="Income description">
+        <input id="income-amount" type="number" min="0" step="1" placeholder="R / month" aria-label="Income amount per month">
+        <button type="button" id="btn-add-income">+ Add income</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Money out <span class="total" id="expense-total">R0</span></h2>
+      <div id="expense-rows"></div>
+      <div class="add-row">
+        <input id="expense-label" type="text" placeholder="e.g. Groceries" aria-label="Expense description">
+        <select id="expense-category" aria-label="Expense category"></select>
+        <input id="expense-amount" type="number" min="0" step="1" placeholder="R / month" aria-label="Expense amount per month">
+        <button type="button" id="btn-add-expense">+ Add expense</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+
+  <div class="planner-grid">
+    <div class="panel">
+      <h2>Where it goes</h2>
+      <div id="donut"></div>
+      <div id="donut-legend" class="legend"></div>
+    </div>
+    <div class="panel">
+      <h2>Against the 50/30/20 rule</h2>
+      <div id="rule-check"></div>
+      <p class="fine">Needs are housing, food, transport, insurance, health and education. Wants are fun,
+      eating out and other. Savings and debt repayments count together as the 20%.</p>
+    </div>
+  </div>
+
+  <div class="cta-row">
+    <button type="button" class="btn" id="btn-print">Print my budget</button>
+    <button type="button" class="btn ghost" id="btn-reset">Reset to the average household</button>
+  </div>
+  <p class="fine">Saved automatically in this browser only (local storage). Nothing leaves your device.</p>
+</section>
+
+<!-- ============ PRICES ============ -->
+<section id="view-prices" class="view" hidden>
+  <h1>Cost of living</h1>
+  <p class="lede">What the average household actually spends each month, and what the prices behind
+  it are doing right now.</p>
+
+  <h2>The average month, category by category</h2>
+  <table class="data-table" id="ies-table">
+    <thead><tr><th>Category</th><th>Share of spending</th><th>Per month</th><th>Per year</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="fine">Source: Stats SA, Income &amp; Expenditure Survey 2022/23. Average annual household spending R143,691 (R11,974 a month); median R82,861 a year (R6,905 a month).</p>
+
+  <h2>Fuel cost calculator</h2>
+  <p>Petrol 95 inland is <strong>R30.25 a litre</strong> (Stats SA CPI, Oct 2026). Work out what your car really costs you each month.</p>
+  <div class="panel calc">
+    <label>Kilometres driven per day <input id="fuel-km" type="number" min="0" step="1" value="40"></label>
+    <label>Fuel use (litres per 100 km) <input id="fuel-use" type="number" min="0" step="0.1" value="8"></label>
+    <label>Days driven per month <input id="fuel-days" type="number" min="0" step="1" value="22"></label>
+    <label>Price per litre (R) <input id="fuel-price" type="number" min="0" step="0.01" value="30.25"></label>
+    <p class="calc-result" id="fuel-result" aria-live="polite"></p>
+  </div>
+
+  <h2>Grants and the poverty lines</h2>
+  <table class="data-table">
+    <thead><tr><th>Item</th><th>Amount</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Old-age grant</td><td>R2,400</td><td>per month, 2026</td></tr>
+      <tr><td>Child support grant</td><td>R580</td><td>per month, per child, 2026</td></tr>
+      <tr><td>Lower-bound poverty line</td><td>R1,415</td><td>per person per month</td></tr>
+      <tr><td>Food poverty line</td><td>R855</td><td>per person per month</td></tr>
+      <tr><td>Household food basket</td><td>≈ R5,500</td><td>PMBEJD, June 2026</td></tr>
+    </tbody>
+  </table>
+  <p class="fine">Source: SASSA grant values and Stats SA national poverty lines, 2026; PMBEJD Household Affordability Index, June 2026.</p>
+
+  <h2>Provincial spending</h2>
+  <p>The Western Cape has the highest average household spending at R229,636 a year; Gauteng averages
+  R170,628 a year and accounts for 36% of all household spending in the country. The national
+  average is R143,691 a year.</p>
+</section>
+
+<!-- ============ GOALS ============ -->
+<section id="view-goals" class="view" hidden>
+  <h1>Savings goals</h1>
+  <p class="lede">Pick a target — a deposit, a car, an emergency fund of three months' spending —
+  and see what it takes to get there month by month.</p>
+
+  <div class="panel calc">
+    <label>Goal name <input id="goal-name" type="text" value="Emergency fund"></label>
+    <label>Target amount (R) <input id="goal-target" type="number" min="0" step="100" value="35922"></label>
+    <label>Already saved (R) <input id="goal-have" type="number" min="0" step="100" value="5000"></label>
+    <label>Monthly deposit (R) <input id="goal-monthly" type="number" min="0" step="10" value="1500"></label>
+    <label>Annual return (%) <input id="goal-rate" type="number" min="0" step="0.1" value="6.5"></label>
+    <p class="fine">The return is your own assumption — a savings account, not a quoted rate. The repo rate is 7.25% (SARB, 19 Nov 2026).</p>
+    <p class="calc-result" id="goal-result" aria-live="polite"></p>
+    <div id="goal-bar" class="chart"></div>
+  </div>
+
+  <h2>Shortcuts</h2>
+  <div class="cta-row">
+    <button type="button" class="btn ghost" data-goal="emergency">3 months of average spending — R35,922</button>
+    <button type="button" class="btn ghost" data-goal="deposit">R50,000 deposit</button>
+    <button type="button" class="btn ghost" data-goal="school">R12,000 school year</button>
+  </div>
+  <p class="fine">Three months of the average household's spending (R11,974 × 3) is R35,922 — the usual emergency-fund target.</p>
+</section>
+
+<!-- ============ DEBT ============ -->
+<section id="view-debt" class="view" hidden>
+  <h1>Debt payoff</h1>
+  <p class="lede">See what a loan really costs and how fast a bigger monthly payment clears it.
+  The prime lending rate is 10.75% (SARB, 19 Nov 2026) — that is the starting point most
+  South African loans are priced from.</p>
+
+  <div class="panel calc">
+    <label>Amount owed (R) <input id="debt-balance" type="number" min="0" step="100" value="20000"></label>
+    <label>Annual interest rate (%) <input id="debt-rate" type="number" min="0" step="0.1" value="10.75"></label>
+    <label>Monthly payment (R) <input id="debt-payment" type="number" min="0" step="10" value="1000"></label>
+    <p class="calc-result" id="debt-result" aria-live="polite"></p>
+    <div id="debt-bar" class="chart"></div>
+  </div>
+
+  <h2>Try it</h2>
+  <div class="cta-row">
+    <button type="button" class="btn ghost" data-debt="card">Credit card — R20,000 at 21%</button>
+    <button type="button" class="btn ghost" data-debt="loan">Personal loan — R50,000 at prime</button>
+    <button type="button" class="btn ghost" data-debt="store">Store account — R8,000 at 18%</button>
+  </div>
+  <p class="fine">Interest is worked out monthly on the balance still owed, so every extra rand you pay
+  shortens the loan and cuts the interest. If the payment does not cover the monthly interest,
+  the balance grows — the calculator says so plainly.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="view-sources" class="view" hidden>
+  <h1>Sources &amp; dates</h1>
+  <p class="lede">Every figure on this site, traced to its publication. Figures are shown as published;
+  where a survey predates the prices quoted beside it, the dates make that clear.</p>
+  <table class="data-table" id="sources-table">
+    <thead><tr><th>Figure</th><th>Source</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="fine">This is an independent site, not affiliated with Statistics South Africa, the Reserve Bank,
+  SASSA or any source named above. The Income &amp; Expenditure Survey ran November 2022 to
+  November 2023; prices and rates are October–November 2026. Figures current to 26 November 2026.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Rand &amp; Sense — a household budget planner for South Africa. Built for the make.fun bounty
+    “Make the best household budget site”. Figures current to 26 November 2026.</p>
+  </div>
+</footer>
+</body>
+</html>
